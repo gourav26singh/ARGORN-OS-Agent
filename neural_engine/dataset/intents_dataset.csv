@@ -1,0 +1,847 @@
+text,intent
+open chrome,OPEN_APP
+launch notepad,OPEN_APP
+start visual studio code,OPEN_APP
+open spotify,OPEN_APP
+run calculator,OPEN_APP
+fire up discord,OPEN_APP
+can you open microsoft edge,OPEN_APP
+start firefox for me,OPEN_APP
+launch the calculator app,OPEN_APP
+open paint,OPEN_APP
+start task manager,OPEN_APP
+bring up file explorer,OPEN_APP
+I want to use notepad,OPEN_APP
+pull up chrome please,OPEN_APP
+open the browser,OPEN_APP
+start edge,OPEN_APP
+launch vscode,OPEN_APP
+open vs code,OPEN_APP
+open word,OPEN_APP
+start excel,OPEN_APP
+open powerpoint,OPEN_APP
+launch steam,OPEN_APP
+open telegram,OPEN_APP
+open whatsapp,OPEN_APP
+start the music player,OPEN_APP
+open media player,OPEN_APP
+launch notepad++,OPEN_APP
+open windows explorer,OPEN_APP
+start snipping tool,OPEN_APP
+launch control panel,OPEN_APP
+open device manager,OPEN_APP
+run chrome browser,OPEN_APP
+can you start discord for me,OPEN_APP
+I need notepad open,OPEN_APP
+please open file explorer,OPEN_APP
+pull up task manager,OPEN_APP
+boot up firefox,OPEN_APP
+start microsoft edge,OPEN_APP
+open the calculator for me,OPEN_APP
+launch spotify please,OPEN_APP
+can you open paint,OPEN_APP
+start vlc,OPEN_APP
+open video player,OPEN_APP
+launch the browser,OPEN_APP
+start chrome please,OPEN_APP
+open my browser,OPEN_APP
+can you launch notepad,OPEN_APP
+please start calculator,OPEN_APP
+open vs code for me,OPEN_APP
+close chrome,CLOSE_APP
+quit notepad,CLOSE_APP
+shut down spotify,CLOSE_APP
+kill the browser,CLOSE_APP
+exit visual studio,CLOSE_APP
+close this application,CLOSE_APP
+stop discord,CLOSE_APP
+terminate notepad,CLOSE_APP
+close all windows,CLOSE_APP
+shut this app down,CLOSE_APP
+quit the program,CLOSE_APP
+exit calculator,CLOSE_APP
+close firefox,CLOSE_APP
+shut firefox down,CLOSE_APP
+kill notepad,CLOSE_APP
+close the browser,CLOSE_APP
+exit discord,CLOSE_APP
+terminate chrome,CLOSE_APP
+close spotify,CLOSE_APP
+shut down the app,CLOSE_APP
+quit the application,CLOSE_APP
+I want to close chrome,CLOSE_APP
+please close notepad,CLOSE_APP
+shut down firefox,CLOSE_APP
+exit this program,CLOSE_APP
+close vs code,CLOSE_APP
+kill visual studio code,CLOSE_APP
+close edge,CLOSE_APP
+quit edge,CLOSE_APP
+terminate discord,CLOSE_APP
+close the calculator,CLOSE_APP
+shut the calculator down,CLOSE_APP
+exit the browser,CLOSE_APP
+can you close chrome,CLOSE_APP
+please quit notepad,CLOSE_APP
+close all these windows,CLOSE_APP
+stop this application,CLOSE_APP
+exit spotify,CLOSE_APP
+close the music player,CLOSE_APP
+kill all apps,CLOSE_APP
+shut everything down,CLOSE_APP
+can you close firefox,CLOSE_APP
+I need to close discord,CLOSE_APP
+please shut down chrome,CLOSE_APP
+close notepad for me,CLOSE_APP
+find my resume,SEARCH_FILE
+search for document named report,SEARCH_FILE
+where is my file,SEARCH_FILE
+look for budget.xlsx,SEARCH_FILE
+find files named invoice,SEARCH_FILE
+search document,SEARCH_FILE
+locate my presentation,SEARCH_FILE
+help me find that file,SEARCH_FILE
+where did I put notes.txt,SEARCH_FILE
+search for python files,SEARCH_FILE
+find my photos,SEARCH_FILE
+look for that spreadsheet,SEARCH_FILE
+find a file called project plan,SEARCH_FILE
+search for resume pdf,SEARCH_FILE
+where is my tax document,SEARCH_FILE
+look for files with the name report,SEARCH_FILE
+find all jpg files,SEARCH_FILE
+search for my contract,SEARCH_FILE
+where is my homework file,SEARCH_FILE
+locate budget spreadsheet,SEARCH_FILE
+find the meeting notes,SEARCH_FILE
+search my computer for documents,SEARCH_FILE
+help me locate invoice,SEARCH_FILE
+where did I save that file,SEARCH_FILE
+look for files named backup,SEARCH_FILE
+find that word document,SEARCH_FILE
+search for project files,SEARCH_FILE
+can you find my resume,SEARCH_FILE
+help me search for a file,SEARCH_FILE
+locate notes from yesterday,SEARCH_FILE
+search files for my work,SEARCH_FILE
+where are my downloads,SEARCH_FILE
+find music files,SEARCH_FILE
+locate video files,SEARCH_FILE
+help find my document,SEARCH_FILE
+search for text files,SEARCH_FILE
+where is budget 2024,SEARCH_FILE
+find image files,SEARCH_FILE
+look for my old project,SEARCH_FILE
+search for recent files,SEARCH_FILE
+find files I modified today,SEARCH_FILE
+locate the presentation file,SEARCH_FILE
+help me find photos,SEARCH_FILE
+search for that document,SEARCH_FILE
+open downloads folder,OPEN_FOLDER
+show my documents,OPEN_FOLDER
+open desktop folder,OPEN_FOLDER
+navigate to pictures,OPEN_FOLDER
+go to downloads,OPEN_FOLDER
+open the music folder,OPEN_FOLDER
+show me my files in documents,OPEN_FOLDER
+open project folder,OPEN_FOLDER
+browse to pictures directory,OPEN_FOLDER
+open this folder,OPEN_FOLDER
+show downloads,OPEN_FOLDER
+navigate to my documents,OPEN_FOLDER
+open the downloads directory,OPEN_FOLDER
+show me documents folder,OPEN_FOLDER
+go to desktop,OPEN_FOLDER
+navigate to music folder,OPEN_FOLDER
+open pictures folder,OPEN_FOLDER
+show me downloads,OPEN_FOLDER
+open my documents,OPEN_FOLDER
+go to my photos,OPEN_FOLDER
+open video folder,OPEN_FOLDER
+navigate to desktop,OPEN_FOLDER
+browse to documents,OPEN_FOLDER
+show me my pictures,OPEN_FOLDER
+open the temp folder,OPEN_FOLDER
+navigate to appdata,OPEN_FOLDER
+go to program files,OPEN_FOLDER
+open the C drive,OPEN_FOLDER
+show me folder contents,OPEN_FOLDER
+browse my downloads,OPEN_FOLDER
+open this directory,OPEN_FOLDER
+can you open downloads,OPEN_FOLDER
+please show documents folder,OPEN_FOLDER
+navigate to desktop folder,OPEN_FOLDER
+open my pictures directory,OPEN_FOLDER
+show downloads for me,OPEN_FOLDER
+go to the documents folder,OPEN_FOLDER
+open project directory,OPEN_FOLDER
+navigate to pictures please,OPEN_FOLDER
+browse to my downloads,OPEN_FOLDER
+open the music directory,OPEN_FOLDER
+show me my desktop folder,OPEN_FOLDER
+go to videos folder,OPEN_FOLDER
+navigate to recent files,OPEN_FOLDER
+open folder on desktop,OPEN_FOLDER
+show me the temp folder,OPEN_FOLDER
+create a new folder called projects,CREATE_FOLDER
+make a folder named work,CREATE_FOLDER
+create directory called backup,CREATE_FOLDER
+new folder please,CREATE_FOLDER
+make me a folder,CREATE_FOLDER
+create folder on desktop,CREATE_FOLDER
+I need a new directory,CREATE_FOLDER
+set up a folder for my project,CREATE_FOLDER
+create a folder named temp,CREATE_FOLDER
+make new directory called archives,CREATE_FOLDER
+create project folder,CREATE_FOLDER
+new directory called logs,CREATE_FOLDER
+make a folder called downloads backup,CREATE_FOLDER
+create a new directory named data,CREATE_FOLDER
+set up a new folder,CREATE_FOLDER
+create folder named output,CREATE_FOLDER
+make directory called resources,CREATE_FOLDER
+create new folder on desktop,CREATE_FOLDER
+set up project directory,CREATE_FOLDER
+I want a new folder called work,CREATE_FOLDER
+create a temp folder,CREATE_FOLDER
+make a backup directory,CREATE_FOLDER
+create folder in documents,CREATE_FOLDER
+make a new project folder,CREATE_FOLDER
+create a directory named test,CREATE_FOLDER
+set up folder called media,CREATE_FOLDER
+make a new folder for my files,CREATE_FOLDER
+create an archive folder,CREATE_FOLDER
+I need a new folder here,CREATE_FOLDER
+make a folder in downloads,CREATE_FOLDER
+create a subfolder,CREATE_FOLDER
+new directory please,CREATE_FOLDER
+make me a new folder,CREATE_FOLDER
+create directory for my project,CREATE_FOLDER
+set up a work folder,CREATE_FOLDER
+create a folder for my documents,CREATE_FOLDER
+make new folder called data,CREATE_FOLDER
+create project subfolder,CREATE_FOLDER
+I need a folder named output,CREATE_FOLDER
+make a folder called backup here,CREATE_FOLDER
+create a directory now,CREATE_FOLDER
+make me a new directory,CREATE_FOLDER
+create folder named temp,CREATE_FOLDER
+new folder in documents,CREATE_FOLDER
+delete that file,DELETE_FILE
+remove the old document,DELETE_FILE
+trash this file,DELETE_FILE
+get rid of notes.txt,DELETE_FILE
+erase the backup file,DELETE_FILE
+delete my old resume,DELETE_FILE
+remove temp files,DELETE_FILE
+destroy that document,DELETE_FILE
+wipe the log file,DELETE_FILE
+delete budget old version,DELETE_FILE
+remove that file I no longer need,DELETE_FILE
+erase unused files,DELETE_FILE
+delete this document,DELETE_FILE
+remove old backup,DELETE_FILE
+erase temp file,DELETE_FILE
+delete the duplicate,DELETE_FILE
+remove old file,DELETE_FILE
+get rid of that document,DELETE_FILE
+delete old notes,DELETE_FILE
+remove log files,DELETE_FILE
+delete unused file,DELETE_FILE
+erase that old document,DELETE_FILE
+remove redundant files,DELETE_FILE
+delete the old version,DELETE_FILE
+wipe this file,DELETE_FILE
+can you delete this file,DELETE_FILE
+please remove that document,DELETE_FILE
+delete that old file for me,DELETE_FILE
+get rid of the temp files,DELETE_FILE
+erase this document,DELETE_FILE
+remove old backup files,DELETE_FILE
+delete this old doc,DELETE_FILE
+can you remove that file,DELETE_FILE
+please delete this,DELETE_FILE
+erase old log files,DELETE_FILE
+delete backup please,DELETE_FILE
+remove document from desktop,DELETE_FILE
+delete this unwanted file,DELETE_FILE
+erase old resume,DELETE_FILE
+remove old notes,DELETE_FILE
+can you erase this file,DELETE_FILE
+delete unnecessary files,DELETE_FILE
+remove this old document,DELETE_FILE
+wipe old backup,DELETE_FILE
+delete the duplicate file,DELETE_FILE
+remove that old version,DELETE_FILE
+erase unused document,DELETE_FILE
+delete log file,DELETE_FILE
+copy this file to desktop,COPY_FILE
+duplicate my document,COPY_FILE
+make a copy of resume,COPY_FILE
+copy budget to backup,COPY_FILE
+clone this file,COPY_FILE
+copy notes to documents,COPY_FILE
+duplicate the report,COPY_FILE
+make a backup copy,COPY_FILE
+copy my file to another location,COPY_FILE
+replicate the document,COPY_FILE
+copy that over,COPY_FILE
+make a copy please,COPY_FILE
+copy the file to downloads,COPY_FILE
+duplicate this document,COPY_FILE
+make a copy of my notes,COPY_FILE
+copy report to desktop,COPY_FILE
+clone the budget file,COPY_FILE
+copy resume to backup folder,COPY_FILE
+duplicate the presentation,COPY_FILE
+make a copy of the spreadsheet,COPY_FILE
+copy this to documents,COPY_FILE
+can you copy this file,COPY_FILE
+please duplicate my document,COPY_FILE
+copy file to another folder,COPY_FILE
+make me a copy,COPY_FILE
+clone this document,COPY_FILE
+copy budget spreadsheet,COPY_FILE
+duplicate notes file,COPY_FILE
+copy the invoice to desktop,COPY_FILE
+make backup of this file,COPY_FILE
+copy file to backup,COPY_FILE
+can you copy my resume,COPY_FILE
+please clone this file,COPY_FILE
+copy document to downloads,COPY_FILE
+duplicate the log file,COPY_FILE
+copy notes to backup,COPY_FILE
+make a copy for safety,COPY_FILE
+copy this file for backup,COPY_FILE
+clone the document,COPY_FILE
+copy the file somewhere safe,COPY_FILE
+can you make a copy,COPY_FILE
+please copy this to desktop,COPY_FILE
+duplicate this for me,COPY_FILE
+copy file to new location,COPY_FILE
+make a backup of the document,COPY_FILE
+copy my work file,COPY_FILE
+move this file to desktop,MOVE_FILE
+transfer document to downloads,MOVE_FILE
+relocate my resume,MOVE_FILE
+move budget to backup folder,MOVE_FILE
+shift this file,MOVE_FILE
+move notes to archive,MOVE_FILE
+transfer to documents folder,MOVE_FILE
+relocate that file,MOVE_FILE
+move old files to archive,MOVE_FILE
+shift the document over,MOVE_FILE
+put this file in downloads,MOVE_FILE
+move it to my project folder,MOVE_FILE
+move file to desktop,MOVE_FILE
+transfer document to backup,MOVE_FILE
+relocate the report,MOVE_FILE
+shift notes to documents,MOVE_FILE
+move this to archive,MOVE_FILE
+transfer file to downloads,MOVE_FILE
+move old document to backup,MOVE_FILE
+put this in documents,MOVE_FILE
+move it to desktop,MOVE_FILE
+can you move this file,MOVE_FILE
+please transfer the document,MOVE_FILE
+move file to another location,MOVE_FILE
+shift this to desktop,MOVE_FILE
+move the report to downloads,MOVE_FILE
+transfer notes to backup,MOVE_FILE
+relocate old files,MOVE_FILE
+move this document to archive,MOVE_FILE
+shift the file to documents,MOVE_FILE
+can you move my resume,MOVE_FILE
+please relocate this file,MOVE_FILE
+move document to downloads,MOVE_FILE
+transfer old file to backup,MOVE_FILE
+shift budget to archive,MOVE_FILE
+move this to new location,MOVE_FILE
+can you transfer this file,MOVE_FILE
+please move the document,MOVE_FILE
+relocate report to desktop,MOVE_FILE
+move this file to backup,MOVE_FILE
+transfer the notes,MOVE_FILE
+shift document to new folder,MOVE_FILE
+move old version to archive,MOVE_FILE
+put file in backup folder,MOVE_FILE
+move document to project,MOVE_FILE
+how is my system doing,SYSTEM_STATUS
+check system health,SYSTEM_STATUS
+system report,SYSTEM_STATUS
+what is the overall status,SYSTEM_STATUS
+run a system check,SYSTEM_STATUS
+how is everything running,SYSTEM_STATUS
+give me a system overview,SYSTEM_STATUS
+system diagnostics please,SYSTEM_STATUS
+how is my computer doing,SYSTEM_STATUS
+check everything,SYSTEM_STATUS
+overall system health,SYSTEM_STATUS
+status report,SYSTEM_STATUS
+how are my system resources,SYSTEM_STATUS
+what is the system status,SYSTEM_STATUS
+give me a full status report,SYSTEM_STATUS
+check my computer health,SYSTEM_STATUS
+run diagnostics,SYSTEM_STATUS
+how is the system performing,SYSTEM_STATUS
+system health check,SYSTEM_STATUS
+give me system stats,SYSTEM_STATUS
+how is everything looking,SYSTEM_STATUS
+check overall system,SYSTEM_STATUS
+what is running on my computer,SYSTEM_STATUS
+system overview please,SYSTEM_STATUS
+how are things performing,SYSTEM_STATUS
+do a system check,SYSTEM_STATUS
+give me the system report,SYSTEM_STATUS
+is everything okay with my system,SYSTEM_STATUS
+run a full diagnostic,SYSTEM_STATUS
+system performance report,SYSTEM_STATUS
+how is my PC doing,SYSTEM_STATUS
+check my computer status,SYSTEM_STATUS
+give me a system summary,SYSTEM_STATUS
+how are all systems,SYSTEM_STATUS
+overall performance check,SYSTEM_STATUS
+do a health check,SYSTEM_STATUS
+how is my machine doing,SYSTEM_STATUS
+check system performance,SYSTEM_STATUS
+give me full system status,SYSTEM_STATUS
+system check please,SYSTEM_STATUS
+how is everything on my computer,SYSTEM_STATUS
+check all systems,SYSTEM_STATUS
+what is my system doing,SYSTEM_STATUS
+give me a status update,SYSTEM_STATUS
+overall system check,SYSTEM_STATUS
+how much RAM am I using,CHECK_RAM
+memory usage,CHECK_RAM
+check my memory,CHECK_RAM
+RAM status,CHECK_RAM
+how much memory is free,CHECK_RAM
+memory consumption,CHECK_RAM
+show RAM,CHECK_RAM
+what is my memory usage,CHECK_RAM
+how is RAM doing,CHECK_RAM
+check available memory,CHECK_RAM
+memory report,CHECK_RAM
+how much RAM is left,CHECK_RAM
+what is my RAM usage,CHECK_RAM
+how is my memory,CHECK_RAM
+RAM consumption,CHECK_RAM
+memory status,CHECK_RAM
+check my RAM usage,CHECK_RAM
+how much RAM do I have free,CHECK_RAM
+what is memory at,CHECK_RAM
+memory check,CHECK_RAM
+how is memory holding up,CHECK_RAM
+RAM available,CHECK_RAM
+show memory usage,CHECK_RAM
+memory utilization,CHECK_RAM
+how much memory am I using,CHECK_RAM
+what percentage of RAM is used,CHECK_RAM
+check RAM status,CHECK_RAM
+how much RAM is being used,CHECK_RAM
+memory usage report,CHECK_RAM
+RAM check please,CHECK_RAM
+what is my current memory usage,CHECK_RAM
+how much free memory,CHECK_RAM
+check available RAM,CHECK_RAM
+memory usage percentage,CHECK_RAM
+how much RAM left,CHECK_RAM
+show me RAM stats,CHECK_RAM
+RAM usage now,CHECK_RAM
+how much memory is available,CHECK_RAM
+check my RAM now,CHECK_RAM
+memory report please,CHECK_RAM
+what is RAM at,CHECK_RAM
+how is my RAM looking,CHECK_RAM
+check memory consumption,CHECK_RAM
+RAM utilization report,CHECK_RAM
+how much memory do I have,CHECK_RAM
+show RAM information,CHECK_RAM
+CPU usage,CHECK_CPU
+how hard is my processor working,CHECK_CPU
+processor load,CHECK_CPU
+check CPU,CHECK_CPU
+is CPU high,CHECK_CPU
+how busy is the CPU,CHECK_CPU
+processor utilization,CHECK_CPU
+what is my CPU at,CHECK_CPU
+check processor usage,CHECK_CPU
+how is my CPU doing,CHECK_CPU
+processor status,CHECK_CPU
+CPU report,CHECK_CPU
+what is CPU usage,CHECK_CPU
+how is my processor,CHECK_CPU
+CPU consumption,CHECK_CPU
+processor check,CHECK_CPU
+check my CPU usage,CHECK_CPU
+what percentage is CPU at,CHECK_CPU
+how hard is CPU working,CHECK_CPU
+CPU utilization,CHECK_CPU
+processor load report,CHECK_CPU
+check CPU now,CHECK_CPU
+what is processor at,CHECK_CPU
+how much CPU am I using,CHECK_CPU
+processor performance,CHECK_CPU
+CPU status check,CHECK_CPU
+how busy is processor,CHECK_CPU
+what is my processor usage,CHECK_CPU
+check CPU load,CHECK_CPU
+CPU percentage,CHECK_CPU
+processor utilization report,CHECK_CPU
+how is CPU performing,CHECK_CPU
+check processor load,CHECK_CPU
+what is my CPU usage now,CHECK_CPU
+how hard is the processor working,CHECK_CPU
+CPU usage report,CHECK_CPU
+processor check please,CHECK_CPU
+what is CPU at right now,CHECK_CPU
+how much processor is being used,CHECK_CPU
+check CPU status,CHECK_CPU
+processor usage report,CHECK_CPU
+how is CPU looking,CHECK_CPU
+CPU performance check,CHECK_CPU
+what percentage of CPU is used,CHECK_CPU
+check my processor,CHECK_CPU
+CPU stats,CHECK_CPU
+show CPU usage,CHECK_CPU
+how much disk space,CHECK_DISK
+storage usage,CHECK_DISK
+disk space available,CHECK_DISK
+check my drive,CHECK_DISK
+how full is my hard drive,CHECK_DISK
+storage report,CHECK_DISK
+disk usage,CHECK_DISK
+how much space do I have,CHECK_DISK
+check SSD space,CHECK_DISK
+storage check,CHECK_DISK
+disk space report,CHECK_DISK
+how full is my disk,CHECK_DISK
+what is my disk usage,CHECK_DISK
+how much storage is left,CHECK_DISK
+disk space status,CHECK_DISK
+storage available,CHECK_DISK
+check my storage,CHECK_DISK
+how much space is free,CHECK_DISK
+disk check,CHECK_DISK
+storage utilization,CHECK_DISK
+how much disk is being used,CHECK_DISK
+what is my storage at,CHECK_DISK
+disk usage report,CHECK_DISK
+check storage,CHECK_DISK
+how much hard drive space,CHECK_DISK
+disk space check please,CHECK_DISK
+storage report now,CHECK_DISK
+what percentage of disk is used,CHECK_DISK
+how full is my SSD,CHECK_DISK
+check disk space now,CHECK_DISK
+how much free disk space,CHECK_DISK
+disk utilization,CHECK_DISK
+storage percentage,CHECK_DISK
+check my hard drive,CHECK_DISK
+how much storage do I have,CHECK_DISK
+disk space available report,CHECK_DISK
+storage check please,CHECK_DISK
+how is my disk doing,CHECK_DISK
+check SSD usage,CHECK_DISK
+disk space remaining,CHECK_DISK
+how full is drive C,CHECK_DISK
+how much space on C drive,CHECK_DISK
+check storage space,CHECK_DISK
+disk usage percentage,CHECK_DISK
+how much hard disk space is left,CHECK_DISK
+storage status report,CHECK_DISK
+disk capacity check,CHECK_DISK
+search google for python tutorials,WEB_SEARCH
+look up weather today,WEB_SEARCH
+google AURIC AI,WEB_SEARCH
+search the web for news,WEB_SEARCH
+find information online about machine learning,WEB_SEARCH
+web search for best laptops,WEB_SEARCH
+search online,WEB_SEARCH
+look it up on google,WEB_SEARCH
+find me information about,WEB_SEARCH
+google search for,WEB_SEARCH
+search internet for recipes,WEB_SEARCH
+browse for information,WEB_SEARCH
+search the internet for,WEB_SEARCH
+look up online,WEB_SEARCH
+google this for me,WEB_SEARCH
+search online for python,WEB_SEARCH
+find online information,WEB_SEARCH
+look up the weather,WEB_SEARCH
+search google for news,WEB_SEARCH
+browse online for,WEB_SEARCH
+search for information online,WEB_SEARCH
+look up on the internet,WEB_SEARCH
+find online,WEB_SEARCH
+google that for me,WEB_SEARCH
+internet search for,WEB_SEARCH
+can you search google,WEB_SEARCH
+please look up online,WEB_SEARCH
+search the web for me,WEB_SEARCH
+find information on the internet,WEB_SEARCH
+look it up for me,WEB_SEARCH
+search online please,WEB_SEARCH
+can you google that,WEB_SEARCH
+look up online for me,WEB_SEARCH
+web search please,WEB_SEARCH
+search the internet for recipes,WEB_SEARCH
+find me online information,WEB_SEARCH
+look up news online,WEB_SEARCH
+google search please,WEB_SEARCH
+search web for python,WEB_SEARCH
+find tutorial online,WEB_SEARCH
+look up how to do,WEB_SEARCH
+search for python documentation,WEB_SEARCH
+find information online,WEB_SEARCH
+browse internet for,WEB_SEARCH
+search online for tutorials,WEB_SEARCH
+look up latest news,WEB_SEARCH
+remind me to call John at 3pm,SET_REMINDER
+set a reminder for meeting,SET_REMINDER
+remind me in an hour,SET_REMINDER
+schedule a reminder,SET_REMINDER
+alert me at 5pm,SET_REMINDER
+remind me tomorrow morning,SET_REMINDER
+set alarm for meeting,SET_REMINDER
+create a reminder for my appointment,SET_REMINDER
+remind me to take medicine,SET_REMINDER
+schedule alert for 2pm,SET_REMINDER
+set reminder please,SET_REMINDER
+remind me later,SET_REMINDER
+create a reminder,SET_REMINDER
+set an alert,SET_REMINDER
+remind me at noon,SET_REMINDER
+schedule reminder for tomorrow,SET_REMINDER
+set a reminder for 4pm,SET_REMINDER
+remind me in 30 minutes,SET_REMINDER
+create meeting reminder,SET_REMINDER
+alert me in an hour,SET_REMINDER
+remind me to drink water,SET_REMINDER
+set reminder for dentist appointment,SET_REMINDER
+schedule an alarm,SET_REMINDER
+remind me at 6pm,SET_REMINDER
+set a daily reminder,SET_REMINDER
+create a reminder now,SET_REMINDER
+alert me tomorrow,SET_REMINDER
+remind me for my appointment,SET_REMINDER
+set reminder for meeting tomorrow,SET_REMINDER
+can you remind me later,SET_REMINDER
+please set a reminder,SET_REMINDER
+create an alert for me,SET_REMINDER
+remind me about my appointment,SET_REMINDER
+set an alarm for tomorrow,SET_REMINDER
+schedule reminder,SET_REMINDER
+can you set a reminder,SET_REMINDER
+remind me to call back,SET_REMINDER
+set daily reminder for medicine,SET_REMINDER
+create alert for 5pm,SET_REMINDER
+remind me in two hours,SET_REMINDER
+schedule alert for meeting,SET_REMINDER
+remind me tonight,SET_REMINDER
+set a reminder right now,SET_REMINDER
+create reminder for workout,SET_REMINDER
+alert me at 7am,SET_REMINDER
+remind me for the meeting,SET_REMINDER
+set a notification please,SET_REMINDER
+what time is it,GET_TIME
+current time please,GET_TIME
+what is the date today,GET_TIME
+tell me the time,GET_TIME
+what day is it,GET_TIME
+time now,GET_TIME
+today's date,GET_TIME
+what time,GET_TIME
+date and time,GET_TIME
+current date,GET_TIME
+check the time,GET_TIME
+what is today's date,GET_TIME
+what hour is it,GET_TIME
+tell me the current time,GET_TIME
+show me the time,GET_TIME
+what is the time right now,GET_TIME
+time and date please,GET_TIME
+what is today,GET_TIME
+what day of the week is it,GET_TIME
+current time and date,GET_TIME
+give me the time,GET_TIME
+show current time,GET_TIME
+what time is it now,GET_TIME
+tell me today's date,GET_TIME
+time check,GET_TIME
+date check,GET_TIME
+what is the current date,GET_TIME
+what time do we have,GET_TIME
+give me today's date,GET_TIME
+show me the current date,GET_TIME
+what is the time,GET_TIME
+time please,GET_TIME
+date please,GET_TIME
+current time now,GET_TIME
+tell me what time it is,GET_TIME
+show time,GET_TIME
+what day and time is it,GET_TIME
+time and date now,GET_TIME
+what is the date and time,GET_TIME
+tell me the date,GET_TIME
+give me current time,GET_TIME
+what hour is it now,GET_TIME
+show me today's date,GET_TIME
+what time right now,GET_TIME
+date today,GET_TIME
+can you tell me the time,GET_TIME
+what is the current time,GET_TIME
+time now please,GET_TIME
+how are you,CHAT
+tell me a joke,CHAT
+what can you do,CHAT
+who are you,CHAT
+chat with me,CHAT
+just talking,CHAT
+good morning,CHAT
+hello AURIC,CHAT
+what do you think about AI,CHAT
+have a conversation,CHAT
+talk to me,CHAT
+let's chat,CHAT
+hi there,CHAT
+hey AURIC,CHAT
+what's up,CHAT
+good afternoon,CHAT
+good evening,CHAT
+nice to meet you,CHAT
+how are you doing,CHAT
+what are you,CHAT
+tell me something interesting,CHAT
+can we talk,CHAT
+I want to chat,CHAT
+just having a conversation,CHAT
+say something,CHAT
+entertain me,CHAT
+tell me about yourself,CHAT
+what do you know,CHAT
+how smart are you,CHAT
+are you intelligent,CHAT
+what is your name,CHAT
+introduce yourself,CHAT
+what can you help with,CHAT
+hello there,CHAT
+greetings,CHAT
+hey there,CHAT
+what is new,CHAT
+how have you been,CHAT
+good to see you,CHAT
+how is it going,CHAT
+what is happening,CHAT
+anything interesting,CHAT
+tell me a fun fact,CHAT
+share something with me,CHAT
+let's have a chat,CHAT
+talk to me please,CHAT
+I want to talk,CHAT
+have a talk with me,CHAT
+just chatting,CHAT
+hello friend,CHAT
+quit AURIC,EXIT_APP
+exit the program,EXIT_APP
+close AURIC,EXIT_APP
+shut down AURIC,EXIT_APP
+goodbye,EXIT_APP
+bye AURIC,EXIT_APP
+turn off AURIC,EXIT_APP
+I am done,EXIT_APP
+exit now,EXIT_APP
+close the assistant,EXIT_APP
+shutdown,EXIT_APP
+power off AURIC,EXIT_APP
+quit the assistant,EXIT_APP
+exit assistant,EXIT_APP
+bye bye,EXIT_APP
+see you later,EXIT_APP
+I am finished,EXIT_APP
+shut down the assistant,EXIT_APP
+close the AI,EXIT_APP
+exit the AI,EXIT_APP
+turn off the assistant,EXIT_APP
+power down AURIC,EXIT_APP
+quit AURIC please,EXIT_APP
+exit please,EXIT_APP
+close the program,EXIT_APP
+shut it down,EXIT_APP
+I want to quit,EXIT_APP
+let me out,EXIT_APP
+done for now,EXIT_APP
+close application AURIC,EXIT_APP
+exit AURIC now,EXIT_APP
+goodbye AURIC,EXIT_APP
+farewell AURIC,EXIT_APP
+can you shut down,EXIT_APP
+please exit,EXIT_APP
+close yourself,EXIT_APP
+turn yourself off,EXIT_APP
+quit now,EXIT_APP
+exit the assistant please,EXIT_APP
+close AURIC please,EXIT_APP
+I am done with you,EXIT_APP
+shut down please,EXIT_APP
+power off please,EXIT_APP
+bye for now,EXIT_APP
+I am leaving,EXIT_APP
+exit application,EXIT_APP
+quit the app,EXIT_APP
+close the app,EXIT_APP
+I want to exit,EXIT_APP
+shutdown AURIC please,EXIT_APP
+done talking,EXIT_APP
+asdfgh,UNKNOWN
+purple elephant running,UNKNOWN
+xkcd 1234,UNKNOWN
+random text here,UNKNOWN
+blah blah,UNKNOWN
+testing 123,UNKNOWN
+foo bar baz,UNKNOWN
+lorem ipsum,UNKNOWN
+aaa bbb ccc,UNKNOWN
+zxcv,UNKNOWN
+12345,UNKNOWN
+nothing meaningful here,UNKNOWN
+qwerty uiop,UNKNOWN
+abcdefg hijklmn,UNKNOWN
+xyz abc def,UNKNOWN
+nonsense words here,UNKNOWN
+gibberish input,UNKNOWN
+random characters,UNKNOWN
+meaningless text,UNKNOWN
+???,UNKNOWN
+!!!!!,UNKNOWN
+hello world foo,UNKNOWN
+test test test,UNKNOWN
+abc 123 xyz,UNKNOWN
+fjdkslafjd,UNKNOWN
+rrrrrr,UNKNOWN
+zxcvbn,UNKNOWN
+poiuyt,UNKNOWN
+lkjhgf,UNKNOWN
+random noise,UNKNOWN
+undefined behavior,UNKNOWN
+what,UNKNOWN
+huh,UNKNOWN
+hmm,UNKNOWN
+maybe possibly perhaps,UNKNOWN
+cloud rainbow sunshine moon,UNKNOWN
+purple dinosaur flying,UNKNOWN
+completely random input,UNKNOWN
+undefined,UNKNOWN
+na na na,UNKNOWN
+doo doo doo,UNKNOWN
+bing bong,UNKNOWN
+wibble wobble,UNKNOWN
+thingamajig doohickey,UNKNOWN
+hodgepodge mishmash,UNKNOWN
+flibbertigibbet,UNKNOWN
+supercalifragilistic,UNKNOWN
+antidisestablishmentarianism completely random,UNKNOWN
+banana phone,UNKNOWN
+electric boogaloo,UNKNOWN
+quux corge grault,UNKNOWN
+garply waldo fred,UNKNOWN

@@ -1,0 +1,61 @@
+AURIC Intent Classifier — Evaluation Report
+============================================================
+
+Dataset: D:\AURIC\neural_engine\dataset\intents_dataset.csv
+Total examples: 846
+Number of intents: 18
+Train size: 676
+Test size: 170
+
+Vectorizer: TfidfVectorizer(max_features=5000, ngram_range=(1,2))
+Vocabulary size: 1035
+
+Model: LogisticRegression(max_iter=1000, C=1.0)
+
+Overall Accuracy: 0.8941 (89.41%)
+
+Classification Report:
+               precision    recall  f1-score   support
+
+         CHAT       1.00      0.70      0.82        10
+    CHECK_CPU       1.00      1.00      1.00        10
+   CHECK_DISK       1.00      1.00      1.00         9
+    CHECK_RAM       1.00      1.00      1.00         9
+    CLOSE_APP       0.64      0.78      0.70         9
+    COPY_FILE       1.00      1.00      1.00         9
+CREATE_FOLDER       0.90      1.00      0.95         9
+  DELETE_FILE       1.00      1.00      1.00        10
+     EXIT_APP       0.78      0.70      0.74        10
+     GET_TIME       1.00      0.80      0.89        10
+    MOVE_FILE       0.89      0.89      0.89         9
+     OPEN_APP       0.82      0.90      0.86        10
+  OPEN_FOLDER       1.00      0.78      0.88         9
+  SEARCH_FILE       0.78      0.78      0.78         9
+ SET_REMINDER       0.82      1.00      0.90         9
+SYSTEM_STATUS       0.88      0.78      0.82         9
+      UNKNOWN       0.85      1.00      0.92        11
+   WEB_SEARCH       0.90      1.00      0.95         9
+
+     accuracy                           0.89       170
+    macro avg       0.90      0.89      0.89       170
+ weighted avg       0.90      0.89      0.89       170
+
+Confusion Matrix (per class):
+  CHAT: 7/10 correct
+  CHECK_CPU: 10/10 correct
+  CHECK_DISK: 9/9 correct
+  CHECK_RAM: 9/9 correct
+  CLOSE_APP: 7/9 correct
+  COPY_FILE: 9/9 correct
+  CREATE_FOLDER: 9/9 correct
+  DELETE_FILE: 10/10 correct
+  EXIT_APP: 7/10 correct
+  GET_TIME: 8/10 correct
+  MOVE_FILE: 8/9 correct
+  OPEN_APP: 9/10 correct
+  OPEN_FOLDER: 7/9 correct
+  SEARCH_FILE: 7/9 correct
+  SET_REMINDER: 9/9 correct
+  SYSTEM_STATUS: 7/9 correct
+  UNKNOWN: 11/11 correct
+  WEB_SEARCH: 9/9 correct
