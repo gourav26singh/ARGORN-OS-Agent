@@ -4,9 +4,51 @@ Deterministic wake-up and speech-interruption command matcher for ARGORN.
 Supports English and Hindi/Hinglish commands requested by the user.
 """
 
+import random
 import re
 from datetime import datetime
 from typing import Optional, Dict
+
+_LAST_GREETING_INDEX: Dict[str, int] = {}
+
+_MORNING_GREETINGS = [
+    "Good Morning, Boss! Wishing you a bright, focused, and wonderful start to your day — I'm all yours.",
+    "Good Morning, Boss! Fresh energy, clear skies ahead, and every system at your command.",
+    "Good Morning, Boss! Hope you slept well — let's turn today's plans into wins.",
+    "Good Morning, Boss! I'm already warmed up and ready to build something great with you today.",
+]
+
+_AFTERNOON_GREETINGS = [
+    "Good Afternoon, Boss! Half the day is already yours — hope you've had a great lunch. Ready for our next move!",
+    "Good Afternoon, Boss! Running smooth and steady — what are we tackling this afternoon?",
+    "Good Afternoon, Boss! Hope your day is treating you kindly. Tell me what you need and consider it done.",
+    "Good Afternoon, Boss! Right on cue — systems are sharp and ready whenever you are.",
+]
+
+_EVENING_GREETINGS = [
+    "Good Evening, Boss! How are you, and how was your day? I'm right here whenever you need me.",
+    "Good Evening, Boss! Hope today brought you good moments — let's wrap up whatever is on your mind.",
+    "Good Evening, Boss! How was your day? Take it easy, I've got the heavy lifting covered tonight.",
+    "Good Evening, Boss! The evening is calm and I'm wide awake for you — how are you feeling today?",
+]
+
+
+def get_unique_time_greeting(hour: Optional[int] = None) -> str:
+    """Return a fresh, sweet, and elegant greeting matching the current time of day."""
+    if hour is None:
+        hour = datetime.now().hour
+    if 5 <= hour < 12:
+        period, pool = "morning", _MORNING_GREETINGS
+    elif 12 <= hour < 17:
+        period, pool = "afternoon", _AFTERNOON_GREETINGS
+    else:
+        period, pool = "evening", _EVENING_GREETINGS
+
+    last_idx = _LAST_GREETING_INDEX.get(period, -1)
+    choices = [i for i in range(len(pool)) if i != last_idx]
+    idx = random.choice(choices) if choices else 0
+    _LAST_GREETING_INDEX[period] = idx
+    return pool[idx]
 
 
 def get_time_greeting(hour: Optional[int] = None, closing: bool = False) -> str:
@@ -122,18 +164,18 @@ def match_voice_directive(
         return {
             "kind": "wake",
             "language": "hi",
-            "response": f"{greeting}, Boss! me apke ke hamesa ready hu boss",
+            "response": f"{get_unique_time_greeting()} me apke ke hamesa ready hu boss.",
         }
 
-    # English: "wake-up ARGORN" / "wake-up Daddy son"
+    # English: "wake-up ARGORN" / "wake-up Daddy son" / "wake up" / "hello" when standby
     if re.search(
         rf"\b(?:wake[\s-]*up|wakeup)\s+(?:{_ARGORN_PAT}|daddy\s*son|daddyson)\b",
         clean,
-    ):
+    ) or clean in {"wake up", "wakeup", "hello", "hi", "hey", "hello argorn", "hi argorn", "hey argorn"}:
         return {
             "kind": "wake",
             "language": "en",
-            "response": f"{greeting}, Boss! Yes Boss i wake-up always for you",
+            "response": get_unique_time_greeting(),
         }
 
     # Resuming from standby when user just says "ARGORN"
@@ -141,7 +183,7 @@ def match_voice_directive(
         return {
             "kind": "wake",
             "language": "en",
-            "response": f"{greeting}, Boss! Yes Boss i wake-up always for you",
+            "response": get_unique_time_greeting(),
         }
 
     return None

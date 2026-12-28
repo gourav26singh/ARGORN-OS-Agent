@@ -32,11 +32,14 @@ class Orchestrator:
         self.persistence_enabled = persistence_enabled and database is not None
         self.event_callback = event_callback
 
-        # Lazy load executor, memory, and self-learner to avoid circular dependencies
+        # Lazy load executor, memory, self-learner, contacts, and messaging
         self._executor = None
         self._memory = None
         self._task_history = None
         self._self_learner = None
+        self._contacts = None
+        self._messaging = None
+        self._pending_message: Optional[Dict[str, Any]] = None
 
     @property
     def executor(self):
@@ -70,6 +73,28 @@ class Orchestrator:
                 logger.debug(f"SelfLearner not available: {e}")
                 self._self_learner = None
         return self._self_learner
+
+    @property
+    def contacts(self):
+        if self._contacts is None:
+            try:
+                from memory.contacts import ContactsManager
+                self._contacts = ContactsManager()
+            except Exception as e:
+                logger.debug(f"ContactsManager not available: {e}")
+                self._contacts = None
+        return self._contacts
+
+    @property
+    def messaging(self):
+        if self._messaging is None:
+            try:
+                from operations.messaging_controller import MessagingController
+                self._messaging = MessagingController()
+            except Exception as e:
+                logger.debug(f"MessagingController not available: {e}")
+                self._messaging = None
+        return self._messaging
 
     @property
     def task_history(self):
@@ -269,6 +294,8 @@ class Orchestrator:
         from core.voice_commands import match_voice_directive
         directive = match_voice_directive(clean_input)
         if directive:
+            if directive["kind"] == "stop":
+                self._pending_message = None
             return {
                 "response": directive["response"],
                 "intent": "VOICE_DIRECTIVE",
@@ -276,6 +303,17 @@ class Orchestrator:
                 "action_taken": directive["kind"],
                 "status": "success",
             }
+
+        # 0.5 Pending messaging confirmation / clarification gate
+        if self._pending_message is not None:
+            return self._handle_pending_message(clean_input)
+
+        # 0.6 WhatsApp / Instagram messaging & call intent parser
+        from core.messaging_parser import parse_messaging_intent
+        known_contacts = self.contacts.load_contacts() if self.contacts else []
+        msg_intent = parse_messaging_intent(clean_input, contacts=known_contacts)
+        if msg_intent is not None:
+            return self._handle_messaging_intent(msg_intent)
 
         # 1. Check Self-Learning memory first, then classify intent
         learned = self.self_learner.lookup(clean_input) if self.self_learner else None
@@ -416,3 +454,328 @@ class Orchestrator:
                 self.event_callback(event_type, message)
             except Exception:
                 logger.exception("Activity event callback failed")
+
+    def _build_confirmation_prompt(self, app: str, contact: Dict[str, Any], text: str) -> str:
+        app_title = app.title()
+        name = contact.get("name", "Unknown")
+        detail = contact.get("phone") if app == "whatsapp" else f"@{str(contact.get('instagram', '')).lstrip('@')}"
+        return (
+            f"Send {app_title} message to {name} ({detail}): "
+            f"\"{text}\". Say yes to confirm."
+        )
+
+    def _handle_messaging_intent(self, parsed: Dict[str, Optional[str]]) -> Dict[str, Any]:
+        import time
+        action = parsed.get("action")
+        app = parsed.get("app") or ""
+        name = parsed.get("name")
+        text = parsed.get("text")
+
+        if action == "unsupported":
+            return {
+                "response": parsed.get("reply") or "This action is not supported.",
+                "intent": "SEND_MESSAGE",
+                "confidence": 1.0,
+                "action_taken": "unsupported",
+                "status": "unsupported",
+                "parsed_intent": parsed,
+            }
+
+        if action == "open":
+            res = self.messaging.open_app(app) if self.messaging else {"success": False, "message": "Messaging unavailable."}
+            return {
+                "response": res.get("message", parsed.get("reply") or f"Opened {app.title()}."),
+                "intent": "OPEN_APP",
+                "confidence": 1.0,
+                "action_taken": "open_app",
+                "status": "success" if res.get("success") else "failed",
+                "parsed_intent": parsed,
+            }
+
+        if not app:
+            return {
+                "response": "Which app should I use — WhatsApp or Instagram?",
+                "intent": "SEND_MESSAGE",
+                "confidence": 1.0,
+                "action_taken": "clarify",
+                "status": "needs_clarification",
+                "parsed_intent": parsed,
+            }
+
+        if not name:
+            self._pending_message = {
+                "stage": "need_name",
+                "app": app,
+                "name": None,
+                "text": text,
+                "expires_at": time.monotonic() + 60.0,
+            }
+            return {
+                "response": f"Who would you like to message on {app.title()}?",
+                "intent": "SEND_MESSAGE",
+                "confidence": 1.0,
+                "action_taken": "clarify",
+                "status": "needs_clarification",
+                "parsed_intent": parsed,
+            }
+
+        lookup = self.contacts.find_contact(name) if self.contacts else {"status": "not_found", "message": "Contacts unavailable."}
+        # If user omitted "that" (e.g. "send WhatsApp message to Siddharth what are you doing"),
+        # check if the leading 1-2 words uniquely match a contact and move the rest to text.
+        if lookup["status"] == "not_found" and self.contacts and len(name.split()) >= 2:
+            name_words = name.split()
+            for prefix_len in (2, 1):
+                if len(name_words) > prefix_len:
+                    candidate_name = " ".join(name_words[:prefix_len])
+                    candidate_lookup = self.contacts.find_contact(candidate_name)
+                    if candidate_lookup["status"] == "found":
+                        trailing = " ".join(name_words[prefix_len:]).strip()
+                        trailing = re.sub(
+                            r"^(?:(?:on|via|in)\s+)?(?:whatsapp|instagram|insta)\s+",
+                            "",
+                            trailing,
+                            flags=re.IGNORECASE,
+                        ).strip()
+                        text = f"{trailing} {text}".strip() if text else trailing
+                        lookup = candidate_lookup
+                        break
+
+        if lookup["status"] in {"not_found", "ambiguous"}:
+            self._pending_message = {
+                "stage": "choose_contact" if lookup["status"] == "ambiguous" else "need_name",
+                "app": app,
+                "name": name,
+                "text": text,
+                "expires_at": time.monotonic() + 60.0,
+            }
+            return {
+                "response": lookup["message"],
+                "intent": "SEND_MESSAGE",
+                "confidence": 1.0,
+                "action_taken": "clarify",
+                "status": "needs_clarification",
+                "parsed_intent": parsed,
+            }
+
+        contact = lookup["contact"]
+        if action == "call":
+            self._pending_message = {
+                "stage": "confirm",
+                "kind": "call",
+                "app": "whatsapp",
+                "contact": contact,
+                "text": None,
+                "expires_at": time.monotonic() + 45.0,
+            }
+            return {
+                "response": f"Should I call {contact['name']} on WhatsApp? Say yes to confirm.",
+                "intent": "CALL_WHATSAPP",
+                "confidence": 1.0,
+                "action_taken": "awaiting_confirmation",
+                "status": "awaiting_confirmation",
+                "parsed_intent": parsed,
+            }
+
+        if not text:
+            self._pending_message = {
+                "stage": "need_text",
+                "app": app,
+                "contact": contact,
+                "text": None,
+                "expires_at": time.monotonic() + 60.0,
+            }
+            return {
+                "response": f"What message should I send to {contact['name']} on {app.title()}?",
+                "intent": "SEND_MESSAGE",
+                "confidence": 1.0,
+                "action_taken": "clarify",
+                "status": "needs_clarification",
+                "parsed_intent": parsed,
+            }
+
+        # Ask for explicit "yes" confirmation before sending
+        self._pending_message = {
+            "stage": "confirm",
+            "app": app,
+            "contact": contact,
+            "text": text,
+            "expires_at": time.monotonic() + 45.0,
+        }
+        return {
+            "response": self._build_confirmation_prompt(app, contact, text),
+            "intent": "SEND_MESSAGE",
+            "confidence": 1.0,
+            "action_taken": "awaiting_confirmation",
+            "status": "awaiting_confirmation",
+            "parsed_intent": parsed,
+        }
+
+    def _handle_pending_message(self, user_input: str) -> Dict[str, Any]:
+        import time
+        pending = self._pending_message
+        if pending is None or time.monotonic() > pending.get("expires_at", 0):
+            self._pending_message = None
+            return {
+                "response": "Message cancelled due to timeout.",
+                "intent": "SEND_MESSAGE",
+                "confidence": 1.0,
+                "action_taken": "cancelled",
+                "status": "cancelled",
+            }
+
+        clean = re.sub(r"[^\w\s]", " ", user_input.strip().lower())
+        clean = re.sub(r"\s+", " ", clean).strip()
+        stage = pending.get("stage")
+
+        if stage == "confirm":
+            self._pending_message = None
+            words = set(clean.split())
+            has_negative = bool(words & {"no", "not", "nope", "nah", "nahi", "nhi", "cancel", "stop", "mat", "dont", "don't", "wait", "maybe"})
+            has_yes = (
+                clean in {
+                    "yes", "yeah", "yep", "ya", "yas", "haan", "ha", "han", "ji",
+                    "ok", "okay", "confirm", "send", "send it", "ok yes",
+                    "yes send", "yes boss", "haan ji", "haan bhejo", "kar do",
+                }
+                or (not has_negative and bool(words & {"yes", "yeah", "yep", "ya", "haan", "confirm"}) and len(words) <= 5)
+            )
+            if has_yes:
+                if pending.get("kind") == "call":
+                    plan = {
+                        "action": "call_whatsapp",
+                        "params": {"contact": pending["contact"]},
+                    }
+                    res = self.executor.execute(plan) if self.executor else self.messaging.call_whatsapp(
+                        pending["contact"]
+                    )
+                    return {
+                        "response": res.get("message", "Call processed."),
+                        "intent": "CALL_WHATSAPP",
+                        "confidence": 1.0,
+                        "action_taken": "call_whatsapp",
+                        "status": "success" if res.get("success") else "failed",
+                        "raw_result": res,
+                    }
+                plan = {
+                    "action": "send_message",
+                    "params": {
+                        "app": pending["app"],
+                        "contact": pending["contact"],
+                        "text": pending["text"],
+                    },
+                }
+                res = self.executor.execute(plan) if self.executor else self.messaging.send_message(
+                    pending["app"], pending["contact"], pending["text"]
+                )
+                return {
+                    "response": res.get("message", "Message processed."),
+                    "intent": "SEND_MESSAGE",
+                    "confidence": 1.0,
+                    "action_taken": "send_message",
+                    "status": "success" if res.get("success") else "failed",
+                    "raw_result": res,
+                }
+            # Any unclear reply or "no" cancels safely
+            return {
+                "response": "Message cancelled.",
+                "intent": "SEND_MESSAGE",
+                "confidence": 1.0,
+                "action_taken": "cancelled",
+                "status": "cancelled",
+            }
+
+        if clean in {"cancel", "no", "stop", "nevermind", "mat bhejo"}:
+            self._pending_message = None
+            return {
+                "response": "Message cancelled.",
+                "intent": "SEND_MESSAGE",
+                "confidence": 1.0,
+                "action_taken": "cancelled",
+                "status": "cancelled",
+            }
+
+        if stage in {"need_name", "choose_contact"}:
+            from core.messaging_parser import parse_messaging_intent
+            new_cmd = parse_messaging_intent(user_input, use_llm_fallback=False)
+            if new_cmd is not None:
+                self._pending_message = None
+                return self._handle_messaging_intent(new_cmd)
+            # If user spoke an app name ("on Instagram") or a non-name command, don't trap them
+            if clean.startswith(("on ", "in ", "via ", "dm ", "send ", "open ", "check ")) or len(clean.split()) > 4:
+                self._pending_message = None
+                return self.run(user_input)
+            lookup = self.contacts.find_contact(user_input) if self.contacts else {"status": "not_found", "message": "Contacts unavailable."}
+            if lookup["status"] != "found":
+                # Clear pending state after a failed lookup so the next command isn't trapped
+                self._pending_message = None
+                return {
+                    "response": lookup["message"],
+                    "intent": "SEND_MESSAGE",
+                    "confidence": 1.0,
+                    "action_taken": "clarify",
+                    "status": "needs_clarification",
+                }
+            contact = lookup["contact"]
+            if not pending.get("text"):
+                self._pending_message = {
+                    "stage": "need_text",
+                    "app": pending["app"],
+                    "contact": contact,
+                    "text": None,
+                    "expires_at": time.monotonic() + 60.0,
+                }
+                return {
+                    "response": f"What message should I send to {contact['name']} on {pending['app'].title()}?",
+                    "intent": "SEND_MESSAGE",
+                    "confidence": 1.0,
+                    "action_taken": "clarify",
+                    "status": "needs_clarification",
+                }
+            self._pending_message = {
+                "stage": "confirm",
+                "app": pending["app"],
+                "contact": contact,
+                "text": pending["text"],
+                "expires_at": time.monotonic() + 45.0,
+            }
+            return {
+                "response": self._build_confirmation_prompt(pending["app"], contact, pending["text"]),
+                "intent": "SEND_MESSAGE",
+                "confidence": 1.0,
+                "action_taken": "awaiting_confirmation",
+                "status": "awaiting_confirmation",
+            }
+
+        if stage == "need_text":
+            msg_text = user_input.strip()
+            if not msg_text:
+                return {
+                    "response": "Please say the message text you want to send.",
+                    "intent": "SEND_MESSAGE",
+                    "confidence": 1.0,
+                    "action_taken": "clarify",
+                    "status": "needs_clarification",
+                }
+            self._pending_message = {
+                "stage": "confirm",
+                "app": pending["app"],
+                "contact": pending["contact"],
+                "text": msg_text,
+                "expires_at": time.monotonic() + 45.0,
+            }
+            return {
+                "response": self._build_confirmation_prompt(pending["app"], pending["contact"], msg_text),
+                "intent": "SEND_MESSAGE",
+                "confidence": 1.0,
+                "action_taken": "awaiting_confirmation",
+                "status": "awaiting_confirmation",
+            }
+
+        self._pending_message = None
+        return {
+            "response": "Message cancelled.",
+            "intent": "SEND_MESSAGE",
+            "confidence": 1.0,
+            "action_taken": "cancelled",
+            "status": "cancelled",
+        }

@@ -12,6 +12,8 @@ without crashing on PyAudio OSError (-9999 / -9988).
 """
 
 import logging
+import math
+import struct
 import threading
 import time
 from typing import Callable, Optional
@@ -31,6 +33,11 @@ class SpeechToText:
         self._thread: Optional[threading.Thread] = None
         self._callback: Optional[Callable[[str], None]] = None
         self._state_callback: Optional[Callable[[bool], None]] = None
+        self._error_callback: Optional[Callable[[str], None]] = None
+        self._is_speaking_fn: Optional[Callable[[], bool]] = None
+        self._clap_callback: Optional[Callable[[], None]] = None
+        self._awaiting_wake_fn: Optional[Callable[[], bool]] = None
+        self._last_error_notice_at: float = 0.0
 
         try:
             import config
@@ -46,8 +53,8 @@ class SpeechToText:
             # does not raise threshold and block "stop" / "ruk jao".
             self._recognizer.dynamic_energy_threshold = False
             self._recognizer.energy_threshold = 200
-            self._recognizer.pause_threshold = 0.4
-            self._recognizer.non_speaking_duration = 0.25
+            self._recognizer.pause_threshold = 0.9
+            self._recognizer.non_speaking_duration = 0.5
             self.available = True
             logger.info("SpeechToText: SpeechRecognition library loaded.")
         except ImportError:
@@ -146,6 +153,10 @@ class SpeechToText:
         self,
         callback: Callable[[str], None],
         mic_state_callback: Optional[Callable[[bool], None]] = None,
+        error_callback: Optional[Callable[[str], None]] = None,
+        is_speaking_fn: Optional[Callable[[], bool]] = None,
+        clap_callback: Optional[Callable[[], None]] = None,
+        awaiting_wake_fn: Optional[Callable[[], bool]] = None,
     ) -> None:
         """
         Start resilient background listening.
@@ -159,6 +170,10 @@ class SpeechToText:
 
         self._callback = callback
         self._state_callback = mic_state_callback
+        self._error_callback = error_callback
+        self._is_speaking_fn = is_speaking_fn
+        self._clap_callback = clap_callback
+        self._awaiting_wake_fn = awaiting_wake_fn
         self._stop_event.clear()
         self._listening = True
         self._thread = threading.Thread(
@@ -189,15 +204,26 @@ class SpeechToText:
                 mic = self._sr.Microphone(device_index=self.device_index)
                 with mic as source:
                     self._recognizer.adjust_for_ambient_noise(source, duration=0.4)
-                    if self._recognizer.energy_threshold > 350:
-                        self._recognizer.energy_threshold = 350
+                    if self._recognizer.energy_threshold > 250:
+                        self._recognizer.energy_threshold = 250
 
                     while not self._stop_event.is_set():
+                        awaiting_wake = bool(self._awaiting_wake_fn and self._awaiting_wake_fn())
+                        if awaiting_wake and self._clap_callback and source.stream is not None:
+                            if self._listen_wake_or_clap(source):
+                                continue
+                            break
+
+                        speaking_now = bool(self._is_speaking_fn and self._is_speaking_fn())
+                        self._recognizer.phrase_threshold = 0.3
+                        self._recognizer.pause_threshold = 0.45 if speaking_now else 0.65
+                        self._recognizer.non_speaking_duration = 0.25 if speaking_now else 0.4
+                        limit = 3.0 if speaking_now else 9.0
                         try:
                             audio = self._recognizer.listen(
                                 source,
                                 timeout=1.0,
-                                phrase_time_limit=2.5,
+                                phrase_time_limit=limit,
                             )
                         except self._sr.WaitTimeoutError:
                             continue
@@ -220,7 +246,119 @@ class SpeechToText:
                 logger.warning("STT: listener error (%s); retrying.", exc)
                 self._stop_event.wait(1.5)
 
+    def _listen_wake_or_clap(self, source) -> bool:
+        """
+        Monitor raw 23ms audio chunks while awaiting wake-up so a 10-30ms clap
+        is detected immediately without being discarded by SpeechRecognition's
+        phrase_threshold, while also capturing spoken wake-words ("hello", "wake up").
+        """
+        from collections import deque
+        chunk_secs = float(source.CHUNK) / float(source.SAMPLE_RATE or 44100)
+        pre_roll: deque[bytes] = deque(maxlen=max(4, int(0.35 / chunk_secs)))
+        threshold = max(120.0, float(self._recognizer.energy_threshold))
+
+        while (
+            not self._stop_event.is_set()
+            and self._awaiting_wake_fn
+            and self._awaiting_wake_fn()
+        ):
+            buf = source.stream.read(source.CHUNK)
+            if not buf:
+                return False
+            n = len(buf) // 2
+            if n <= 0:
+                continue
+            samples = struct.unpack(f"<{n}h", buf)
+            peak = max(abs(s) for s in samples)
+            rms = math.sqrt(sum(s * s for s in samples) / n)
+            crest = peak / max(1.0, rms)
+
+            # Sharp percussive clap detection (high peak + high crest factor)
+            if peak >= 3200 and crest >= 3.2:
+                logger.info("STT: clap impulse detected (peak=%d, rms=%.1f, crest=%.2f).", peak, rms, crest)
+                try:
+                    self._clap_callback()
+                except Exception as exc:
+                    logger.error("STT clap callback error: %s", exc)
+                # Brief cooldown so echo of the clap doesn't re-trigger
+                self._stop_event.wait(0.4)
+                return True
+
+            # Sustained speech ("hello", "wake up", etc.)
+            if rms > threshold:
+                frames = list(pre_roll) + [buf]
+                silence_chunks = 0
+                max_silence = max(5, int(0.65 / chunk_secs))
+                max_chunks = int(5.0 / chunk_secs)
+                while not self._stop_event.is_set() and len(frames) < max_chunks:
+                    nxt = source.stream.read(source.CHUNK)
+                    if not nxt:
+                        break
+                    frames.append(nxt)
+                    ns = len(nxt) // 2
+                    s_nxt = struct.unpack(f"<{ns}h", nxt)
+                    n_peak = max(abs(s) for s in s_nxt)
+                    n_rms = math.sqrt(sum(s * s for s in s_nxt) / ns)
+                    if n_peak >= 3200 and (n_peak / max(1.0, n_rms)) >= 3.4 and len(frames) <= int(0.45 / chunk_secs) + len(pre_roll):
+                        logger.info("STT: clap impulse detected (peak=%d, crest=%.2f).", n_peak, n_peak / max(1.0, n_rms))
+                        self._clap_callback()
+                        return True
+                    if n_rms <= threshold:
+                        silence_chunks += 1
+                        if silence_chunks >= max_silence:
+                            break
+                    else:
+                        silence_chunks = 0
+                audio = self._sr.AudioData(b"".join(frames), source.SAMPLE_RATE, source.SAMPLE_WIDTH)
+                threading.Thread(target=self._process_audio, args=(audio,), daemon=True).start()
+                return True
+
+            pre_roll.append(buf)
+        return True
+
+    @staticmethod
+    def _is_clap_audio(audio) -> bool:
+        """
+        Detect a sharp percussive clap impulse even when SpeechRecognition pads
+        leading/trailing silence (0.4s + 0.65s) around the sound.
+        """
+        try:
+            raw = audio.get_raw_data(convert_rate=16000, convert_width=2)
+            n_samples = len(raw) // 2
+            if n_samples < 640 or n_samples > 40000:  # up to 2.5s padded
+                return False
+            samples = struct.unpack(f"<{n_samples}h", raw)
+            peak = max(abs(s) for s in samples)
+            if peak < 2200:
+                return False
+            rms = math.sqrt(sum(s * s for s in samples) / n_samples)
+            if rms <= 0:
+                return False
+            crest = peak / rms
+            # Count active burst samples above 15% of peak (claps are brief transients)
+            thresh = peak * 0.15
+            active_samples = sum(1 for s in samples if abs(s) > thresh)
+            logger.info(
+                "STT clap check: n=%d peak=%d rms=%.1f crest=%.2f active=%d",
+                n_samples, peak, rms, crest, active_samples,
+            )
+            return crest >= 3.5 and active_samples <= 4000
+        except Exception:
+            return False
+
     def _process_audio(self, audio) -> None:
+        if (
+            self._clap_callback
+            and (self._awaiting_wake_fn is None or self._awaiting_wake_fn())
+            and self._is_clap_audio(audio)
+        ):
+            logger.info("STT: clap impulse detected.")
+            try:
+                self._clap_callback()
+            except Exception as exc:
+                logger.error("STT clap callback error: %s", exc)
+            return
+
         text = self._recognise(audio)
         if text and self._callback and not self._stop_event.is_set():
             try:
@@ -298,4 +436,11 @@ class SpeechToText:
             logger.warning("STT (Sphinx) unavailable: %s", exc)
 
         logger.error("STT: all recognition engines failed.")
+        now = time.monotonic()
+        if self._error_callback and (now - self._last_error_notice_at) > 30.0:
+            self._last_error_notice_at = now
+            try:
+                self._error_callback("Speech recognition failed. Please check your internet or repeat.")
+            except Exception:
+                pass
         return ""

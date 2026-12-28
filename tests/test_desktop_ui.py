@@ -36,13 +36,11 @@ class TestDesktopUITheme(unittest.TestCase):
 
     def test_voice_directives(self):
         from core.voice_commands import match_voice_directive
-        self.assertIn(
-            "Yes Boss i wake-up always for you",
-            match_voice_directive("wake-up ARGORN")["response"],
+        self.assertTrue(
+            match_voice_directive("wake-up ARGORN")["response"].startswith(("Good Morning, Boss!", "Good Afternoon, Boss!", "Good Evening, Boss!"))
         )
-        self.assertIn(
-            "Yes Boss i wake-up always for you",
-            match_voice_directive("wake-up Daddy son")["response"],
+        self.assertTrue(
+            match_voice_directive("hello")["response"].startswith(("Good Morning, Boss!", "Good Afternoon, Boss!", "Good Evening, Boss!"))
         )
         self.assertIn(
             "me apke ke hamesa ready hu boss",
@@ -184,12 +182,33 @@ class TestDesktopUITheme(unittest.TestCase):
             self.assertEqual(learned["params"]["app_name"], "microsoft store")
 
     def test_time_based_greetings(self):
-        from core.voice_commands import get_time_greeting, get_time_transition_message
+        from core.voice_commands import get_time_greeting, get_time_transition_message, get_unique_time_greeting
+        from voice.speech_to_text import SpeechToText
+        import struct
+        from unittest.mock import Mock
+
         self.assertEqual(get_time_greeting(hour=9), "Good Morning")
         self.assertEqual(get_time_greeting(hour=14), "Good Afternoon")
         self.assertEqual(get_time_greeting(hour=18), "Good Evening")
         self.assertEqual(get_time_greeting(hour=22, closing=True), "Good Night")
         self.assertEqual(get_time_greeting(hour=1, closing=True), "Good Night")
+
+        self.assertTrue(get_unique_time_greeting(hour=9).startswith("Good Morning, Boss!"))
+        self.assertTrue(get_unique_time_greeting(hour=14).startswith("Good Afternoon, Boss!"))
+        for night_hr in (20, 21, 22, 23):
+            self.assertTrue(get_unique_time_greeting(hour=night_hr).startswith("Good Evening, Boss!"))
+
+        # Verify clap impulse detection (including 1.2s+ padded audio & quieter mics)
+        samples = [0] * 19200
+        samples[6400] = 3500
+        samples[6401] = -3100
+        samples[6402] = 1800
+        clap_audio = Mock(get_raw_data=Mock(return_value=struct.pack(f"<{len(samples)}h", *samples)))
+        self.assertTrue(SpeechToText._is_clap_audio(clap_audio))
+
+        hum = [300] * 3200
+        hum_audio = Mock(get_raw_data=Mock(return_value=struct.pack(f"<{len(hum)}h", *hum)))
+        self.assertFalse(SpeechToText._is_clap_audio(hum_audio))
 
         self.assertEqual(get_time_transition_message(hour=9)[0], "morning")
         self.assertEqual(get_time_transition_message(hour=14)[0], "afternoon")
@@ -204,6 +223,7 @@ class TestDesktopUITheme(unittest.TestCase):
         app._last_spoken_text = "CPU Load is 15 percent across 4 cores and processor is running cool and steady."
         app._voice_state = "speaking"
         app._voice_standby = False
+        app._awaiting_wake = False
         app.voice = Mock()
         app.window = Mock()
         app.config = Mock(VOICE_ENABLED=True)

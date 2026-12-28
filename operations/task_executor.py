@@ -27,6 +27,8 @@ class TaskExecutor:
         "system_status": {}, "check_ram": {}, "check_cpu": {}, "check_disk": {"path": str},
         "web_search": {"query": str}, "open_website": {"url": str}, "play_youtube": {"query": str}, "run_sequence": {"steps": list}, "get_time": {},
         "set_reminder": {"text": str}, "exit_app": {},
+        "send_message": {"app": str, "contact": dict, "text": str},
+        "call_whatsapp": {"contact": dict},
     }
 
     def __init__(self, allowed_dirs: list[str] = None):
@@ -42,6 +44,8 @@ class TaskExecutor:
         self._files = FileManager(allowed_dirs=allowed_dirs)
         self._monitor = SystemMonitor()
         self._permissions = PermissionsManager(allowed_dirs=allowed_dirs)
+        from operations.messaging_controller import MessagingController
+        self._messaging = MessagingController()
 
         # Action → handler mapping
         self._handlers: dict[str, Any] = {
@@ -64,6 +68,8 @@ class TaskExecutor:
             "get_time":     self._get_time,
             "set_reminder": self._set_reminder,
             "exit_app":     self._exit_app,
+            "send_message": self._send_message,
+            "call_whatsapp": self._call_whatsapp,
         }
 
     # ------------------------------------------------------------------
@@ -243,6 +249,20 @@ class TaskExecutor:
 
     def _play_youtube(self, params: dict) -> dict:
         return self._browser.play_youtube(params.get("query", ""), browser=params.get("browser"))
+
+    def _send_message(self, params: dict) -> dict:
+        return self._messaging.send_message(
+            app=params.get("app", ""),
+            contact=params.get("contact", {}),
+            text=params.get("text", ""),
+            dry_run=params.get("dry_run"),
+        )
+
+    def _call_whatsapp(self, params: dict) -> dict:
+        return self._messaging.call_whatsapp(
+            contact=params.get("contact", {}),
+            dry_run=params.get("dry_run"),
+        )
 
     def _run_sequence(self, params: dict) -> dict:
         """Run up to five validated child tasks in order, stopping at failure."""

@@ -47,6 +47,7 @@ class IntentRouter:
             "WEB_SEARCH",
             "OPEN_WEBSITE",
             "PLAY_YOUTUBE",
+            "SEND_MESSAGE",
             "SET_REMINDER",
             "GET_TIME",
             "CHAT",

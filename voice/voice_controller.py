@@ -73,7 +73,14 @@ class VoiceController:
         """
         return self._stt.listen_once(timeout=timeout)
 
-    def toggle_listening(self, callback: Callable[[str], None] | None = None) -> bool:
+    def toggle_listening(
+        self,
+        callback: Callable[[str], None] | None = None,
+        error_callback: Callable[[str], None] | None = None,
+        is_speaking_fn: Callable[[], bool] | None = None,
+        clap_callback: Callable[[], None] | None = None,
+        awaiting_wake_fn: Callable[[], bool] | None = None,
+    ) -> bool:
         """
         Start or stop continuous background listening.
 
@@ -98,7 +105,14 @@ class VoiceController:
                 if self.state_callback and self._listening:
                     self.state_callback("listening" if available else "error")
 
-            self._stt.listen_background(_cb, mic_state_callback=_on_mic_state)
+            self._stt.listen_background(
+                _cb,
+                mic_state_callback=_on_mic_state,
+                error_callback=error_callback,
+                is_speaking_fn=is_speaking_fn,
+                clap_callback=clap_callback,
+                awaiting_wake_fn=awaiting_wake_fn,
+            )
             if not self._stt.is_listening():
                 return False
             self._listening = True

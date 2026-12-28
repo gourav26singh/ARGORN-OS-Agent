@@ -71,6 +71,7 @@ class AURICApp(QObject):
         self._max_pending_commands = 5
         self._voice_state = "idle"
         self._voice_standby = False
+        self._awaiting_wake = True
         self._last_spoken_text = ""
         self._last_time_period = None
         self._time_check_timer = None
@@ -225,7 +226,6 @@ class AURICApp(QObject):
         self.window.show()
         from PySide6.QtCore import QTimer
         QTimer.singleShot(400, self._auto_start_voice)
-        QTimer.singleShot(600, self._greet_on_launch)
         self._time_check_timer = QTimer(self)
         self._time_check_timer.timeout.connect(self._check_time_transition)
         self._time_check_timer.start(60000)  # Check every 60s for Morning -> Afternoon -> Evening -> Night
@@ -400,9 +400,20 @@ class AURICApp(QObject):
             return
         status = self.voice.get_status()
         if status.get("stt_available") and not status.get("listening"):
-            listening = self.voice.toggle_listening(callback=lambda text: self.window.voice_text_received.emit(text))
+            listening = self.voice.toggle_listening(
+                callback=lambda text: self.window.voice_text_received.emit(text),
+                error_callback=self._on_stt_error,
+                is_speaking_fn=lambda: self._voice_state == "speaking",
+                clap_callback=lambda: self.window.voice_text_received.emit("__CLAP__"),
+                awaiting_wake_fn=lambda: self._awaiting_wake,
+            )
             if listening:
-                self.window.set_voice_state("listening" if status.get("mic_available") else "error")
+                self.window.set_voice_state("standby" if self._awaiting_wake else ("listening" if status.get("mic_available") else "error"))
+
+    def _on_stt_error(self, msg: str):
+        if self.voice and getattr(self.config, "VOICE_ENABLED", True) and self._voice_state != "speaking":
+            self._last_spoken_text = msg
+            self.voice.speak(msg)
 
     def _is_tts_echo(self, heard_text: str) -> bool:
         """Return True if *heard_text* is likely speaker-to-mic echo of ARGORN's own speech."""
@@ -415,9 +426,13 @@ class AURICApp(QObject):
         spoken_clean = re.sub(r"\s+", " ", spoken_clean)
         if not heard_clean or not spoken_clean:
             return False
-        # Never treat explicit command starters as echo
-        if re.match(r"^(?:open|close|stop|ruk|ruko|chup|check|play|wake|search|show|create|delete|what)\b", heard_clean):
+        # Never treat explicit command starters or confirmation words as echo
+        if re.match(r"^(?:open|close|stop|ruk|ruko|chup|check|play|wake|search|show|create|delete|what|yes|yeah|yep|ya|haan|ha|han|ji|ok|okay|no|cancel|confirm|send)\b", heard_clean):
             return False
+        # During confirmation, never drop a phrase containing an affirmative word
+        if getattr(getattr(self, "orchestrator", None), "_pending_message", None) is not None:
+            if re.search(r"\b(?:yes|yeah|yep|ya|haan|confirm)\b", heard_clean):
+                return False
         if len(heard_clean) >= 6 and heard_clean in spoken_clean:
             return True
         heard_words = set(heard_clean.split())
@@ -428,15 +443,32 @@ class AURICApp(QObject):
 
     @Slot(str)
     def on_voice_text(self, text: str):
-        """Handle transcribed voice input, including immediate wake-up and stop directives."""
+        """Handle transcribed voice input, including wake-up, clap, and stop directives."""
         if not self.window or not text:
+            return
+
+        if text == "__CLAP__":
+            if not self._awaiting_wake:
+                return
+            from core.voice_commands import get_unique_time_greeting, get_time_transition_message
+            self._awaiting_wake = False
+            self._voice_standby = False
+            self._last_time_period = get_time_transition_message()[0]
+            reply = get_unique_time_greeting()
+            self.window.page_chat.append_user_message("[Clap]")
+            self.window.post_auric_response(reply)
+            self.window.set_voice_state("listening")
+            self.window.page_cmd.log_activity("ARGORN woken up by clap", activity_type="success")
+            if self.voice and getattr(self.config, "VOICE_ENABLED", True):
+                self._last_spoken_text = reply
+                self.voice.speak(reply)
             return
 
         logger.info("Voice input received (state=%s, standby=%s): %r", self._voice_state, self._voice_standby, text)
         from core.voice_commands import match_voice_directive
         directive = match_voice_directive(
             text,
-            standby=self._voice_standby,
+            standby=(self._voice_standby or self._awaiting_wake),
             speaking=(self._voice_state == "speaking"),
         )
 
@@ -458,13 +490,21 @@ class AURICApp(QObject):
                 return
 
             if kind == "wake":
+                from core.voice_commands import get_time_transition_message
                 self._voice_standby = False
+                self._awaiting_wake = False
+                self._last_time_period = get_time_transition_message()[0]
                 self.window.post_auric_response(reply)
                 self.window.set_voice_state("listening")
                 self.window.page_cmd.log_activity("ARGORN woken up by voice", activity_type="success")
                 if self.voice and getattr(self.config, "VOICE_ENABLED", True):
+                    self._last_spoken_text = reply
                     self.voice.speak(reply)
                 return
+
+        if self._awaiting_wake:
+            # Stay silent on launch until user says hello / wake up / claps
+            return
 
         if self._voice_standby:
             # Ignore ambient speech until user says "ARGORN" or a wake-up command
@@ -509,7 +549,14 @@ class AURICApp(QObject):
                 self.voice.stop_speaking()
                 return
             self._voice_standby = False
-            listening = self.voice.toggle_listening(callback=lambda text: self.window.voice_text_received.emit(text))
+            self._awaiting_wake = False
+            listening = self.voice.toggle_listening(
+                callback=lambda text: self.window.voice_text_received.emit(text),
+                error_callback=self._on_stt_error,
+                is_speaking_fn=lambda: self._voice_state == "speaking",
+                clap_callback=lambda: self.window.voice_text_received.emit("__CLAP__"),
+                awaiting_wake_fn=lambda: self._awaiting_wake,
+            )
             state = "listening" if listening else "idle"
             self.window.set_voice_state(state)
             if not listening and not self.voice.get_status().get("mic_available"):

@@ -63,6 +63,7 @@ class Config:
     # App Settings
     DEBUG = os.getenv("AURIC_DEBUG", "false").lower() == "true"
     LOG_LEVEL = os.getenv("AURIC_LOG_LEVEL", "INFO").upper()
+    MESSAGING_DRY_RUN = os.getenv("ARGORN_MESSAGING_DRY_RUN", "false").lower() == "true"
 
     # Voice
     VOICE_ENABLED = os.getenv("AURIC_VOICE_ENABLED", "true").lower() == "true"
